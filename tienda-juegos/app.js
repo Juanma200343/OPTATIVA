@@ -1,22 +1,52 @@
-const express = require('express')
-const app = express()
-const PORT = 3000
 
-app.set('view engine', 'ejs')
-app.set('views', __dirname + '/views')
+require('dotenv').config();
 
-app.use(express.static(__dirname + '/public'))
+const express = require('express');
+const mongoose = require('mongoose');
+const path = require('path');
 
-app.use('/', require('./routes/web'))
-app.use('/juegos', require('./routes/juegos'))
-app.use('/plataformas', require('./routes/plataformas'))
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-app.use((req, res) => {
-  res.status(404).render('404', {
-    titulo: 'Página no encontrada'
+// MIDDLEWARES
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+
+// ARCHIVOS ESTÁTICOS
+app.use(express.static(path.join(__dirname, 'public')));
+
+// CONFIGURACIÓN EJS
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// RUTAS
+app.use('/juegos', require('./routes/juegos'));
+
+const Juego = require('./models/juego');
+
+// PÁGINA PRINCIPAL
+app.get('/', async (req, res) => {
+  try {
+    const total = await Juego.countDocuments();
+
+    res.render('index', {
+      total
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).send('Error al consultar el catálogo');
+  }
+});
+
+// CONEXIÓN A MONGODB
+mongoose.connect(process.env.MONGODB_URI)
+  .then(() => {
+    console.log('Conectado a MongoDB Atlas');
+
+    app.listen(PORT, () => {
+      console.log(`Servidor iniciado en http://localhost:${PORT}`);
+    });
   })
-})
-
-app.listen(PORT, () => {
-  console.log(`Servidor en http://localhost:${PORT}`)
-})
+  .catch(error => {
+    console.error('Error al conectar con MongoDB:', error.message);
+  });
