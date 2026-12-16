@@ -1,0 +1,92 @@
+@url = http://localhost:3000/api/juegos
+
+### EJERCICIO 1 — listado
+GET {{url}}
+
+### Filtro Switch
+GET {{url}}?plataforma=Switch
+
+### Precio máximo 30
+GET {{url}}?max=30
+
+### Filtros combinados
+GET {{url}}?plataforma=PC&max=20
+
+### max no numérico — 400
+GET {{url}}?max=abc
+
+### Xbox — 200 con array vacío
+GET {{url}}?plataforma=Xbox
+
+### Juego existente — sustituir por un _id real de la lista
+GET {{url}}/PEGA_AQUI_UN_ID_REAL
+
+### Juego inexistente — 404
+GET {{url}}/6650a1f2c3b4d5e6f7a8b9ff
+
+### Id incorrecto — 400
+GET {{url}}/abc
+
+### EJERCICIO 2 — crear (ejecutar antes de las peticiones dependientes)
+# @name nuevo
+POST {{url}}
+Content-Type: application/json
+
+{
+  "titulo": "Celeste",
+  "plataforma": "PC",
+  "precio": 19.99
+}
+
+### Crear título duplicado — 400
+POST {{url}}
+Content-Type: application/json
+
+{
+  "titulo": "Celeste",
+  "plataforma": "PC",
+  "precio": 19.99
+}
+
+### Datos no válidos — 400
+POST {{url}}
+Content-Type: application/json
+
+{
+  "titulo": "Tetris",
+  "plataforma": "PC",
+  "precio": -5
+}
+
+### Modificar precio — 200
+PUT {{url}}/{{nuevo.response.body._id}}
+Content-Type: application/json
+
+{
+  "precio": 9.99
+}
+
+### Precio no válido — 400
+PUT {{url}}/{{nuevo.response.body._id}}
+Content-Type: application/json
+
+{
+  "precio": -1
+}
+
+### Título duplicado — 400
+PUT {{url}}/{{nuevo.response.body._id}}
+Content-Type: application/json
+
+{
+  "titulo": "Minecraft"
+}
+
+### Borrar Celeste — 204
+DELETE {{url}}/{{nuevo.response.body._id}}
+
+### Borrar Celeste otra vez — 404
+DELETE {{url}}/{{nuevo.response.body._id}}
+
+### Comprobar que quedan seis juegos
+GET {{url}}

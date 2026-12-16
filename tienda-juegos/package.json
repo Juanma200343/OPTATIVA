@@ -1,4 +1,3 @@
-
 {
   "name": "tienda-juegos",
   "version": "1.0.0",
@@ -6,13 +5,15 @@
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
-    "dev": "nodemon app.js"
+    "dev": "nodemon app.js",
+    "cliente": "node cliente/servidor.js"
   },
   "dependencies": {
     "dotenv": "^16.4.5",
     "ejs": "^3.1.10",
     "express": "^4.21.2",
-    "mongoose": "^8.9.5"
+    "mongoose": "^8.9.5",
+    "cors": "^2.8.5"
   },
   "devDependencies": {
     "nodemon": "^3.1.7"
